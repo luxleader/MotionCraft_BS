@@ -28,51 +28,45 @@ USER_FLOOD_CONTROL = {
     # --------------------------------------------------------
     # breach_xy: 决口位置，坐标格式为 (x, y)
     # 注意：这里的坐标是 N x N 尺度，不是原图 512 x 512 尺度。
+    # 例如 N=128 时，x/y 范围是 0~127。
     #
-    # 图像坐标：
-    # x 向右为正，y 向下为正。
-    #
-    # 例子：
+    # 推荐：
     #   河道上方外溢：breach_xy=(72, 32)
     #   河道中部外溢：breach_xy=(58, 72)
     #   河道下方外溢：breach_xy=(45, 95)
-    "breach_xy": (58, 72),
+    "breach_xy": (72, 32),
 
     # breach_radius: 决口半径 / 漫溢口宽度
     # 推荐范围：4 ~ 20
     #   4~6   : 小破口，点状渗漏
     #   8~12  : 中等决口，较自然
     #   14~20 : 大范围漫堤
-    "breach_radius": 8.0,
+    "breach_radius": 20.0,
 
     # --------------------------------------------------------
     # B. 洪水动力学控制
     # --------------------------------------------------------
     # inflow_rate: 入流强度 / 水量大小
     # 推荐范围：0.2 ~ 1.0
-    #
-    # 本版本中：
-    #   1. 控制洪水覆盖强度
-    #   2. 控制横向扩散宽度
-    #   3. 轻微影响前沿推进距离
-    #
+    # 在本版本中，它主要控制洪水覆盖强度与横向扩散宽度。
     #   0.2~0.4 : 水量较小，范围较窄
     #   0.5~0.8 : 中等洪水，推荐
-    #   0.9~1.0 : 强洪水，水面更宽，范围更完整
+    #   0.9~1.0 : 强洪水，水面更宽、更容易形成完整淹没区
     "inflow_rate": 0.75,
 
     # spread_rate: 传播速率 / 蔓延速度
     # 推荐范围：0.3 ~ 1.1
+    # 在本版本中，它直接控制洪水前沿最大推进距离。
     #   0.3~0.5 : 推进较慢
     #   0.6~0.8 : 自然扩散，推荐
     #   0.9~1.1 : 快速扩张
-    "spread_rate": 1.3,
+    "spread_rate": 0.3,
 
     # --------------------------------------------------------
     # C. 淹没判定与显示强度
     # --------------------------------------------------------
     # water_threshold: 淹没判定阈值
-    # 推荐范围：0.02 ~ 0.15
+    # 推荐范围：0.04 ~ 0.15
     #   越小：浅水也会被判定为淹没，淹没范围更大
     #   越大：只有覆盖强度较高的位置才显示为淹没，范围更小
     "water_threshold": 0.02,
@@ -86,7 +80,6 @@ USER_FLOOD_CONTROL = {
     # --------------------------------------------------------
     # flow_dir_xy: 主扩散方向向量
     # 图像坐标中：x 向右为正，y 向下为正。
-    #
     #   (1.0, 1.0)    : 向右下扩散
     #   (-1.0, 1.0)   : 向左下扩散
     #   (1.0, 0.0)    : 向右扩散
@@ -97,11 +90,12 @@ USER_FLOOD_CONTROL = {
     "flow_dir_xy": (1.0, 0.3),
 
     # direction_strength: 主方向引导强度
+    # 在本版本中，它控制速度场沿 flow_dir_xy 的运动强度。
     # 推荐范围：0.0 ~ 1.2
     #   0.0 : 不额外增强方向运动
     #   0.4~0.8 : 推荐，方向可控但不过度
     #   >1.0 : 方向性很强，可能不自然
-    "direction_strength": 0.75,
+    "direction_strength": 0.65,
 }
 
 
@@ -112,6 +106,7 @@ USER_FLOOD_CONTROL = {
 
 INTERNAL_STABILITY_CONFIG = {
     # deep_water_threshold: 深水阈值
+    # 本版本中用于区分覆盖强度较高的稳定水面和边缘浅水。
     "deep_water_threshold": 0.28,
 
     # eta_band: 视觉过渡带宽度
@@ -122,7 +117,7 @@ INTERNAL_STABILITY_CONFIG = {
     "front_width": 4,
 
     # wet_width: 湿润过渡带宽度
-    "wet_width": 10,
+    "wet_width": 8,
 
     # max_disp_px: 每帧最大位移
     # 太大容易导致背景扭曲。
@@ -134,7 +129,7 @@ INTERNAL_STABILITY_CONFIG = {
     # inner_motion_gain: 已淹没区域内部运动强度
     "inner_motion_gain": 0.30,
 
-    # downhill_strength: 保留接口，不参与传播计算
+    # downhill_strength: 本方向前沿版本中保留接口，但不再参与传播计算。
     "downhill_strength": 1.6,
 
     # background_freeze: 是否冻结背景
@@ -151,43 +146,19 @@ INTERNAL_STABILITY_CONFIG = {
     "seed": 1234,
 
     # region_blur: 可淹没区域边界平滑
-    # 为了减少硬接缝，这里建议比原来稍大。
-    "region_blur": 5,
+    "region_blur": 3,
 
     # solid_damping: 固体区域运动抑制
     "solid_damping": 1.0,
 
-    # direction_back_buffer: 决口反方向允许保留的缓冲距离
-    # 如果你想更严格限制反方向蔓延，可以设为 0~2。
-    "direction_back_buffer": 3.0,
+    # direction_back_buffer: 决口反方向允许保留的缓冲距离。
+    # 作用：防止 direction_gate 把决口源项切断。
+    # 如果你想完全禁止反方向蔓延，可以设为 0~2。
+    "direction_back_buffer": 5.0,
 
-    # lateral_width_gain: 横向扩散宽度增益
-    "lateral_width_gain": 2.2,
-
-    # ========================================================
-    # 新增：河道边缘融合参数
-    # 这几个参数专门用于消除“原水域与新增洪水之间的绿色过渡带”
-    # ========================================================
-
-    # river_edge_width: 原水域外侧允许轻微重绘的边缘宽度
-    # 越大，河岸与新洪水融合越充分，但过大可能影响原河道边界。
-    # 推荐范围：3 ~ 10
-    "river_edge_width": 6,
-
-    # river_edge_inner: 原水域内侧轻微重绘宽度
-    # 允许原水域边缘也参与一点重绘，使新旧水面颜色更统一。
-    # 推荐范围：1 ~ 4
-    "river_edge_inner": 2,
-
-    # river_edge_eta: 河岸过渡带重绘强度
-    # 越大，绿色接缝越少；过大可能改变原河道。
-    # 推荐范围：0.20 ~ 0.80
-    "river_edge_eta": 0.50,
-
-    # river_edge_near_flood_width: 只在靠近新增洪水的河道边缘启用融合
-    # 避免整条河道边缘都被重绘。
-    # 推荐范围：6 ~ 20
-    "river_edge_near_flood_width": 12,
+    # lateral_width_gain: 横向扩散宽度增益。
+    # 越大，洪水带越宽；越小，洪水越像沿方向的一条窄带。
+    "lateral_width_gain": 3.0,
 }
 
 
@@ -213,16 +184,10 @@ PARAM_RANGES = {
     "downhill_strength": (0.2, 3.5),
     "noise_strength": (0.0, 0.30),
     "noise_smooth": (3, 21),
-    "region_blur": (1, 11),
+    "region_blur": (1, 9),
     "solid_damping": (0.0, 1.0),
     "direction_back_buffer": (0.0, 20.0),
     "lateral_width_gain": (0.5, 6.0),
-
-    # 新增河岸融合参数
-    "river_edge_width": (1, 14),
-    "river_edge_inner": (0, 6),
-    "river_edge_eta": (0.0, 1.0),
-    "river_edge_near_flood_width": (2, 28),
 }
 
 
@@ -356,18 +321,10 @@ class FloodFlow(BaseFlow):
         solid_damping: float | None = None,
 
         # ====================================================
-        # 方向前沿控制参数
+        # 新增方向前沿控制参数
         # ====================================================
         direction_back_buffer: float | None = None,
         lateral_width_gain: float | None = None,
-
-        # ====================================================
-        # 新增：河道边缘融合参数
-        # ====================================================
-        river_edge_width: int | None = None,
-        river_edge_inner: int | None = None,
-        river_edge_eta: float | None = None,
-        river_edge_near_flood_width: int | None = None,
 
         # ====================================================
         # 是否限制决口必须贴近河道
@@ -459,15 +416,6 @@ class FloodFlow(BaseFlow):
         if lateral_width_gain is None:
             lateral_width_gain = INTERNAL_STABILITY_CONFIG["lateral_width_gain"]
 
-        if river_edge_width is None:
-            river_edge_width = INTERNAL_STABILITY_CONFIG["river_edge_width"]
-        if river_edge_inner is None:
-            river_edge_inner = INTERNAL_STABILITY_CONFIG["river_edge_inner"]
-        if river_edge_eta is None:
-            river_edge_eta = INTERNAL_STABILITY_CONFIG["river_edge_eta"]
-        if river_edge_near_flood_width is None:
-            river_edge_near_flood_width = INTERNAL_STABILITY_CONFIG["river_edge_near_flood_width"]
-
         # ----------------------------------------------------
         # 参数范围保护
         # ----------------------------------------------------
@@ -505,13 +453,6 @@ class FloodFlow(BaseFlow):
         self.direction_back_buffer = _clamp_param("direction_back_buffer", direction_back_buffer)
         self.lateral_width_gain = _clamp_param("lateral_width_gain", lateral_width_gain)
 
-        self.river_edge_width = int(_clamp_param("river_edge_width", river_edge_width))
-        self.river_edge_inner = int(_clamp_param("river_edge_inner", river_edge_inner))
-        self.river_edge_eta = _clamp_param("river_edge_eta", river_edge_eta)
-        self.river_edge_near_flood_width = int(
-            _clamp_param("river_edge_near_flood_width", river_edge_near_flood_width)
-        )
-
         # ----------------------------------------------------
         # 读取图像和 mask
         # ----------------------------------------------------
@@ -519,9 +460,6 @@ class FloodFlow(BaseFlow):
         self.water0 = _load_mask_png(self.water_mask_path, N)
         self.region = _load_mask_png(self.region_mask_path, N)
 
-        # land 是非原始水域区域
-        # 注意：现在不再简单地用 land 完全排除河岸边缘，
-        # 后面会单独构造 river_edge 过渡区。
         self.land = (1.0 - self.water0).clamp(0.0, 1.0)
 
         if self.region_blur > 1:
@@ -569,14 +507,12 @@ class FloodFlow(BaseFlow):
         # ----------------------------------------------------
         self.pos_prompt = (
             "aerial view of realistic river flooding, muddy floodwater overflowing from river into farmland, "
-            "partially submerged crops and vegetation, wet soil, irregular flood boundary, realistic shallow water, "
-            "muddy water connected naturally with the river, wet riverbank, smooth water transition"
+            "partially submerged crops and vegetation, wet soil, irregular flood boundary, realistic shallow water"
         )
 
         self.neg_prompt = (
             "cartoon, 2d, blurry, unrealistic texture, green paint, smooth blob, plastic water, "
-            "deformed farmland, distorted road, changed background, artificial pattern, "
-            "green strip between river and floodwater, isolated water patch, hard seam"
+            "deformed farmland, distorted road, changed background, artificial pattern"
         )
 
     def get_default_image(self):
@@ -585,83 +521,25 @@ class FloodFlow(BaseFlow):
     def get_default_framesteps(self):
         return list(range(self.T))
 
-    def _make_river_edge_blend(self, t: int, device):
-        """
-        生成河道边缘融合 mask。
-
-        目的：
-        - 原代码中 eta 乘了 land，导致原水域边缘完全不重绘；
-        - 新洪水区域和原始河道之间容易残留绿色河岸；
-        - 这里允许靠近新增洪水的河道边缘参与轻微重绘，
-          从而把原水域和新增洪水自然连接起来。
-        """
-        t = max(0, min(int(t), self.T - 1))
-
-        water = self.water0.to(device)
-
-        # 原水域外扩区域
-        outer = _dilate(water, self.river_edge_width)
-
-        # 原水域内缩区域
-        inner = _erode(water, self.river_edge_inner)
-
-        # 河道边缘带：包含水体边缘内侧 + 河岸外侧
-        river_edge = (outer - inner).clamp(0.0, 1.0)
-
-        # 只在靠近当前新增洪水的位置启用，不让整条河都被改
-        depth = self.depth_seq[t].to(device)[None, None, ...]
-        near_flood = (depth > self.water_threshold).float()
-        near_flood = _dilate(near_flood, self.river_edge_near_flood_width)
-
-        river_edge = river_edge * near_flood
-
-        # 轻微模糊，避免硬边界
-        river_edge = _blur(river_edge, 3, 1).clamp(0.0, 1.0)
-
-        return river_edge
-
     def get_spatial_eta(self, t: int):
         """
         返回当前帧的局部重绘强度 eta。
 
-        改进点：
-        - 原来 eta 只作用在 region_soft * land 上；
-        - 现在额外加入 river_edge_blend；
-        - 这样河道边缘、河岸、浅水过渡区也会被少量重绘，
-          可以减少原水域和新增洪水之间的绿色接缝。
+        注意：本版本中的 depth_seq 不是传统物理水深，
+        而是由方向前沿模型得到的洪水覆盖强度场。
         """
         t = max(0, min(int(t), self.T - 1))
-        device = self.XY.device
-
-        depth = self.depth_seq[t].to(device)
+        depth = self.depth_seq[t].to(self.XY.device)
 
         shallow = (depth - self.water_threshold) / max(1e-6, self.eta_band)
-        eta = _smoothstep01(shallow)[None, None, ...]
+        eta = _smoothstep01(shallow)
 
-        region = self.region_soft.to(device)
-        land = self.land.to(device)
+        # 只允许河道外指定区域被改写，原始水体本身不大范围重绘
+        eta = eta[None, None, ...] * self.region_soft.to(self.XY.device) * self.land.to(self.XY.device)
 
-        # 原来的陆地区域重绘 mask
-        land_edit = region * land
-
-        # 新增：河道边缘融合区
-        river_edge_blend = self._make_river_edge_blend(t, device)
-
-        # 陆地区域 + 河道边缘融合区
-        # river_edge_eta 控制原河道边缘参与重绘的强度
-        edit_mask = (land_edit + self.river_edge_eta * river_edge_blend).clamp(0.0, 1.0)
-
-        eta = eta * edit_mask
-
-        # 前沿区域增强
-        front = self.front_seq[t].to(device)[None, None, ...]
-
-        # 河道边缘单独补一点 eta，避免连接处残留绿色植被
-        eta = (
-            0.80 * eta
-            + 0.65 * front
-            + self.river_edge_eta * river_edge_blend
-        ).clamp(0.0, 1.0)
+        # 前沿区域增强，深水内部降低一点，避免整块背景被重画
+        front = self.front_seq[t].to(self.XY.device)[None, None, ...]
+        eta = (0.80 * eta + 0.65 * front).clamp(0.0, 1.0)
 
         return eta
 
@@ -703,6 +581,7 @@ class FloodFlow(BaseFlow):
             source = breach * torch.maximum(region, self.water0[0, 0].to(device))
 
         # 如果仍然为空，则直接使用 breach，避免完全没有水源。
+        # 这种情况通常说明 region_mask/water_mask 与 breach_xy 不匹配。
         if source.sum() < 1e-6:
             source = breach
 
@@ -713,16 +592,20 @@ class FloodFlow(BaseFlow):
 
     def _simulate_flood_depth(self):
         """
-        方向前沿版本。
+        方向前沿版本：去掉伪地形 terrain 和迭代水深 h 的四邻域扩散。
 
-        主要逻辑：
+        原机制：
+            source 注水 -> h 增长 -> terrain/potential 四邻域扩散 -> flooded
+
+        新机制：
             breach_xy -> flow_dir_xy 方向前沿 -> 覆盖强度 depth -> front/wet/velocity
 
-        改进点：
-        - 原来基础可淹没区域只允许 region * land；
-        - 现在额外加入 river_bank_connect；
-        - 这样原水域边缘附近的河岸也可以作为过渡区，
-          避免新洪水和原河道中间残留一条绿色带。
+        这样做的目的：
+        - breach_xy 直接决定洪水起点；
+        - flow_dir_xy 直接决定洪水传播方向；
+        - spread_rate 直接决定前沿推进距离；
+        - inflow_rate 直接决定覆盖强度和横向扩散宽度；
+        - 下游如果位于 flow_dir_xy 的反方向，会被 direction_gate 硬性抑制。
         """
         N = self.N
         device = torch.device("cpu")
@@ -754,13 +637,16 @@ class FloodFlow(BaseFlow):
         dir_x = float(self.flow_dir[0])
         dir_y = float(self.flow_dir[1])
 
-        # 沿主传播方向的距离
+        # 沿主传播方向的距离。
+        # forward_dist > 0 表示位于 flow_dir_xy 指向的一侧；
+        # forward_dist < 0 表示位于反方向一侧。
         forward_dist = rel_x * dir_x + rel_y * dir_y
 
-        # 到主传播轴线的垂直距离
+        # 到主传播轴线的垂直距离。
         side_dist = torch.abs(-rel_x * dir_y + rel_y * dir_x)
 
-        # 方向门控：只允许向 flow_dir_xy 前方传播
+        # 方向门控：只允许向 flow_dir_xy 前方传播。
+        # direction_back_buffer 用于保留决口附近的少量反向缓冲，防止水源被切断。
         direction_gate = (forward_dist >= -float(self.direction_back_buffer)).float()
 
         source_buffer = _dilate(
@@ -769,113 +655,94 @@ class FloodFlow(BaseFlow):
         )[0, 0]
         direction_gate = torch.maximum(direction_gate, source_buffer)
 
-        # ====================================================
-        # 新增：河岸连接区域
-        # ====================================================
-        # 原始河道向外扩一圈，在 land 上形成河岸过渡区域。
-        # 这一区域不一定完全在 region_mask 内，但应该允许它参与少量淹没/重绘，
-        # 否则很容易在原河道和新增洪水之间留下绿色植被带。
-        river_bank_connect = _dilate(
-            self.water0.to(device),
-            self.river_edge_width,
-        )[0, 0] * land * direction_gate
-
-        # 基础可淹没区域：
-        # 1. region 内的陆地
-        # 2. 原河道边缘的一圈河岸连接区域
+        # 基础可淹没区域：region 内的陆地，并且要满足方向门控。
         allow = region * land * direction_gate
-        allow = torch.maximum(allow, river_bank_connect).clamp(0.0, 1.0)
 
-        # 决口附近允许连接原始河道，防止 source 与陆地传播区域断开
+        # 决口附近允许连接原始河道，防止 source 与陆地传播区域断开。
         source_near = _dilate(source[None, None, ...], 4)[0, 0]
         allow = torch.maximum(allow, source_near * water0).clamp(0.0, 1.0)
 
-        # 如果存在固体 mask，则固体区域不参与淹没
+        # 如果存在固体 mask，则固体区域不参与淹没。
         if self.solid is not None:
             solid = self.solid[0, 0].to(device)
             allow = allow * (1.0 - self.solid_damping * solid).clamp(0.0, 1.0)
 
-        # 横向扩散宽度：inflow_rate 越大，水面越宽
+        # 横向扩散宽度：inflow_rate 越大，水面越宽。
+        # lateral_width_gain 用于控制横向扩散敏感程度。
         base_width = self.breach_radius * (1.2 + self.lateral_width_gain * self.inflow_rate)
 
-        # 前沿最大推进距离：
-        # spread_rate 是主控，inflow_rate 增加一点辅助影响，
-        # 这样水量增大时，推进距离也会稍微更明显。
-        max_reach = N * (
-            0.15
-            + 0.62 * self.spread_rate
-            + 0.18 * self.inflow_rate
-        )
+        # 前沿最大推进距离：spread_rate 越大，推进越远。
+        # 设置为 N 的比例，保证不同分辨率下效果相对稳定。
+        max_reach = N * (0.18 + 0.72 * self.spread_rate)
 
-        # 水面不规则扰动
+        # 水面不规则扰动，避免过于规则的椭圆形边界。
         noise = torch.randn(1, 1, N, N, device=device)
         noise = _blur(noise, self.noise_smooth, 3)[0, 0]
         noise = noise / noise.abs().max().clamp_min(1e-6)
 
+        # 沿方向的轻微空间变化，让边界不完全平直。
         boundary_noise = _blur(noise[None, None, ...], max(3, self.noise_smooth), 1)[0, 0]
-
-        # flood_area_mask 用于判断新增洪水和前沿范围。
-        # 注意：这里加入 river_bank_connect，使河岸连接处也可以成为浅水/湿润过渡区。
-        flood_area_mask = torch.maximum(region, river_bank_connect).clamp(0.0, 1.0)
 
         for t in range(self.T):
             s = float(t) / float(max(1, self.T - 1))
 
-            # 缓动
+            # 缓动：前期慢，后期加快一点，更像逐渐漫溢。
             s_eased = s * s * (3.0 - 2.0 * s)
 
-            # 当前传播距离
+            # 当前传播距离。
             reach = max_reach * s_eased
 
-            # 当前横向宽度
+            # 当前横向宽度，随时间略微增大。
             width = base_width * (0.65 + 0.65 * s_eased)
 
-            # 噪声修正后的局部前沿位置
+            # 噪声修正后的局部前沿位置。
+            # inflow_rate 越大，前沿越完整；noise_strength 越大，边界越不规则。
             local_reach = reach * (1.0 + 0.20 * self.noise_strength * boundary_noise)
 
-            # 沿传播方向的前沿强度
+            # 沿传播方向的前沿强度：前沿以内为高，前沿以外为低。
             front_progress = (local_reach - forward_dist) / max(1.0, float(self.front_width))
             forward_profile = _smoothstep01(front_progress)
 
-            # 横向剖面
+            # 横向剖面：离主传播轴线越远，覆盖强度越低。
             side_profile = torch.exp(-(side_dist ** 2) / (2.0 * width ** 2 + 1e-6))
 
-            # 决口附近随时间保持较强覆盖
+            # 决口附近随时间保持较强覆盖。
             source_strength = source * min(1.0, 0.35 + self.inflow_rate + 0.5 * s_eased)
 
-            # 覆盖强度场
+            # 覆盖强度场。这里的 depth 不是传统水深，而是洪水覆盖/重绘强度。
             depth = forward_profile * side_profile
 
-            # 入流强度影响整体覆盖强度
+            # 入流强度影响整体覆盖强度。
             depth = depth * (0.45 + 0.75 * self.inflow_rate)
 
-            # 加入轻微纹理扰动
+            # 加入轻微纹理扰动。
             if self.noise_strength > 0:
                 depth = depth + self.noise_strength * noise * depth
 
-            # 限制到允许区域
+            # 限制到允许区域。
             depth = depth.clamp(0.0, 1.0) * allow
 
-            # 保证 source 处始终有水
+            # 保证 source 处始终有水。
             depth = torch.maximum(depth, source_strength)
             depth = depth.clamp(0.0, 1.0)
 
-            # 淹没判定
-            flooded = (depth > self.water_threshold).float() * flood_area_mask * land
+            # 淹没判定。
+            flooded = (depth > self.water_threshold).float() * region * land
 
             if self.solid is not None:
                 solid = self.solid[0, 0].to(device)
                 flooded = flooded * (1.0 - solid).clamp(0.0, 1.0)
 
-            # 前沿和湿润过渡区
+            # 前沿和湿润过渡区。
             outer = _dilate(flooded[None, None, ...], self.front_width)[0, 0]
             inner = _erode(flooded[None, None, ...], self.front_width)[0, 0]
-            front = (outer - inner).clamp(0.0, 1.0) * flood_area_mask * land * direction_gate
+            front = (outer - inner).clamp(0.0, 1.0) * region * land * direction_gate
 
             wet_outer = _dilate(flooded[None, None, ...], self.wet_width)[0, 0]
-            wet = (wet_outer - flooded).clamp(0.0, 1.0) * flood_area_mask * land * direction_gate
+            wet = (wet_outer - flooded).clamp(0.0, 1.0) * region * land * direction_gate
 
-            # 速度场：直接沿 flow_dir_xy 方向
+            # 速度场：直接沿 flow_dir_xy 方向。
+            # direction_strength 用于增强/减弱方向速度。
             move_strength = (
                 self.front_motion_gain * front
                 + self.inner_motion_gain * flooded
@@ -884,7 +751,7 @@ class FloodFlow(BaseFlow):
 
             speed = self.max_disp_px * (0.35 + self.direction_strength) * move_strength
 
-            # 给前沿加入一点横向扰动
+            # 给前沿加入一点横向扰动，让水面运动不死板。
             perp_x = -dir_y
             perp_y = dir_x
             swirl = 0.20 * self.noise_strength * noise * move_strength
@@ -892,7 +759,7 @@ class FloodFlow(BaseFlow):
             vx = dir_x * speed + perp_x * speed * swirl
             vy = dir_y * speed + perp_y * speed * swirl
 
-            # 只在允许区域运动
+            # 只在允许区域运动。
             vx = vx * allow
             vy = vy * allow
 
@@ -925,7 +792,7 @@ class FloodFlow(BaseFlow):
                 max(1e-6, self.deep_water_threshold)
             )
 
-            # 运动集中在洪水前沿，内部深水轻微运动，背景冻结
+            # 运动集中在洪水前沿，内部深水轻微运动，背景冻结。
             move_mask = (
                 self.front_motion_gain * front
                 + self.inner_motion_gain * flooded * (1.0 - deep)
@@ -933,14 +800,7 @@ class FloodFlow(BaseFlow):
             ).clamp(0.0, 1.0)
 
             if self.background_freeze:
-                # 原来的冻结逻辑只允许 region * land 运动。
-                # 这里额外允许河道边缘附近少量运动，避免新旧水面连接处完全静止。
-                river_edge_blend = self._make_river_edge_blend(t, device)[0, 0]
-                motion_allowed = (
-                    self.region[0, 0].to(device) * self.land[0, 0].to(device)
-                    + 0.35 * river_edge_blend
-                ).clamp(0.0, 1.0)
-                move_mask = move_mask * motion_allowed
+                move_mask = move_mask * self.region[0, 0].to(device) * self.land[0, 0].to(device)
 
             if self.solid is not None:
                 solid = self.solid[0, 0].to(device)
@@ -951,7 +811,7 @@ class FloodFlow(BaseFlow):
 
             flow = torch.stack([dx, dy], dim=-1)
 
-            # 限制最大位移，避免 warp 过强导致背景扭曲
+            # 限制最大位移，避免 warp 过强导致背景扭曲。
             speed = torch.norm(flow, dim=-1, keepdim=True).clamp_min(1e-6)
             scale = (self.max_disp_px / speed).clamp(max=1.0)
             flow = flow * scale
