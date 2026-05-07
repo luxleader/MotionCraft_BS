@@ -2,7 +2,7 @@
 
 cd src
 
-export CUDA_VISIBLE_DEVICES=6
+export CUDA_VISIBLE_DEVICES=4
 
 # Pixel-Space Experiments
 # for example in "fire"

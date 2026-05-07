@@ -34,14 +34,14 @@ USER_FLOOD_CONTROL = {
     #   河道上方外溢：breach_xy=(72, 32)
     #   河道中部外溢：breach_xy=(58, 72)
     #   河道下方外溢：breach_xy=(45, 95)
-    "breach_xy": (72, 32),
+    "breach_xy": (58, 72),
 
     # breach_radius: 决口半径 / 漫溢口宽度
     # 推荐范围：4 ~ 20
     #   4~6   : 小破口，点状渗漏
     #   8~12  : 中等决口，较自然
     #   14~20 : 大范围漫堤
-    "breach_radius": 20.0,
+    "breach_radius": 15.0,
 
     # --------------------------------------------------------
     # B. 洪水动力学控制
@@ -52,7 +52,7 @@ USER_FLOOD_CONTROL = {
     #   0.2~0.4 : 水量较小，范围较窄
     #   0.5~0.8 : 中等洪水，推荐
     #   0.9~1.0 : 强洪水，水面更宽、更容易形成完整淹没区
-    "inflow_rate": 0.75,
+    "inflow_rate":0.4,
 
     # spread_rate: 传播速率 / 蔓延速度
     # 推荐范围：0.3 ~ 1.1
@@ -60,7 +60,7 @@ USER_FLOOD_CONTROL = {
     #   0.3~0.5 : 推进较慢
     #   0.6~0.8 : 自然扩散，推荐
     #   0.9~1.1 : 快速扩张
-    "spread_rate": 0.3,
+    "spread_rate": 1.1,
 
     # --------------------------------------------------------
     # C. 淹没判定与显示强度
@@ -69,7 +69,7 @@ USER_FLOOD_CONTROL = {
     # 推荐范围：0.04 ~ 0.15
     #   越小：浅水也会被判定为淹没，淹没范围更大
     #   越大：只有覆盖强度较高的位置才显示为淹没，范围更小
-    "water_threshold": 0.02,
+    "water_threshold": 0.08,
 
     # terrain_strength: 本方向前沿版本中保留接口，但不再参与传播计算。
     # 保留它是为了兼容原来的调用方式。
@@ -87,7 +87,7 @@ USER_FLOOD_CONTROL = {
     #   (0.0, -1.0)   : 向上扩散
     #   (1.0, -1.0)   : 向右上扩散
     #   (-1.0, -1.0)  : 向左上扩散
-    "flow_dir_xy": (1.0, 0.3),
+    "flow_dir_xy": (1.0, 1.0),
 
     # direction_strength: 主方向引导强度
     # 在本版本中，它控制速度场沿 flow_dir_xy 的运动强度。
@@ -282,7 +282,7 @@ class FloodFlow(BaseFlow):
         water_mask_path: str = None,
         region_mask_path: str = None,
         solid_mask_path: str = None,
-        T: int = 32,
+        T: int = 24,
 
         # ====================================================
         # 用户可调参数
